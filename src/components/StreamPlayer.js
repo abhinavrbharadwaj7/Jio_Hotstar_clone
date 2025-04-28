@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Box } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
@@ -29,14 +29,37 @@ const PlayerWrapper = styled(Box)(({ theme }) => ({
   }
 }));
 
-const StreamPlayer = () => (
-  <PlayerWrapper>
-    <iframe
-      src="https://user65873.hls-video.net/hls/token/a3f0c81db39d64f85b6f6a5cfaa1b2ce/stream.m3u8"
-      title="Live Stream"
-      allowFullScreen
-    />
-  </PlayerWrapper>
-);
+const StreamPlayer = () => {
+  useEffect(() => {
+    fetch('https://raw.githubusercontent.com/allrounder745/Willow-Jaon/refs/heads/main/data.json')
+      .then(res => res.json())
+      .then(data => {
+        const dashUrl = data.source.url;
+        const keyInfo = data.drm.clearkey.keys[0];
+
+        window.jwplayer("jwplayerDiv").setup({
+          file: dashUrl,
+          autostart: true,
+          width: "100%",
+          height: "100%",
+          stretching: "uniform",
+          type: "dash",
+          drm: {
+            clearkey: {
+              keyId: keyInfo.keyId,
+              key: keyInfo.key
+            }
+          }
+        });
+      })
+      .catch(err => console.error("Failed to load video config:", err));
+  }, []);
+
+  return (
+    <PlayerWrapper>
+      <Box id="jwplayerDiv" sx={{ width: '100%', height: '100%' }} />
+    </PlayerWrapper>
+  );
+};
 
 export default StreamPlayer;
